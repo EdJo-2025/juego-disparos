@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego de Disparos - Celular</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #111; }
+  canvas { display: block; margin: 0 auto; background: #222; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="600" height="400"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let playerImg = new Image();
+playerImg.src = 'assets/player.png';
+let enemyImg = new Image();
+enemyImg.src = 'assets/enemy.png';
+let bulletImg = new Image();
+bulletImg.src = 'assets/bullet.png';
+
+let player = { x: 280, y: 350, width: 40, height: 20, speed: 5 };
+let bullets = [];
+let enemies = [];
+let enemySpeed = 0.3;
+let score = 0;
+
+// Crear enemigos en varias filas
+for (let row = 0; row < 3; row++) {
+  for (let i = 0; i < 6; i++) {
+    enemies.push({ x: i*90 + 30, y: row*60 + 30, width: 40, height: 30 });
+  }
+}
+
+function drawPlayer() {
+  ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+}
+function drawEnemies() {
+  enemies.forEach(e => ctx.drawImage(enemyImg, e.x, e.y, e.width, e.height));
+}
+function drawBullets() {
+  bullets.forEach(b => ctx.drawImage(bulletImg, b.x, b.y, b.width, b.height));
+}
+function updateBullets() {
+  bullets.forEach((b, i) => {
+    b.y -= 5;
+    enemies.forEach((e, j) => {
+      if (b.x < e.x + e.width && b.x + b.width > e.x &&
+          b.y < e.y + e.height && b.y + b.height > e.y) {
+        bullets.splice(i,1);
+        enemies.splice(j,1);
+        score += 10;
+      }
+    });
+  });
+}
+function updateEnemies() {
+  enemies.forEach(e => e.y += enemySpeed);
+}
+function drawScore() {
+  ctx.fillStyle='white';
+  ctx.font='20px Arial';
+  ctx.fillText('Puntos: '+score,10,30);
+}
+function update() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawPlayer(); drawEnemies(); drawBullets(); drawScore();
+  updateBullets(); updateEnemies();
+  requestAnimationFrame(update);
+}
+
+canvas.addEventListener('touchstart', handleTouch);
+canvas.addEventListener('touchmove', handleTouch);
+function handleTouch(e) {
+  e.preventDefault();
+  for (let t of e.touches) {
+    if(t.clientY > canvas.height/2) {
+      if(t.clientX < canvas.width/2 && player.x>0) player.x -= player.speed;
+      if(t.clientX >= canvas.width/2 && player.x+player.width<canvas.width) player.x += player.speed;
+    } else {
+      bullets.push({ x: player.x+player.width/2-2, y: player.y, width: 10, height: 20 });
+    }
+  }
+}
+
+update();
+</script>
+</body>
+</html>
